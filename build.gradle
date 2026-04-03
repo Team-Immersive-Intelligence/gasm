@@ -1,0 +1,85 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+group = 'net.iiteam'
+version = '0.0.1'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def customGradle = rootProject.file('custom.gradle')
+if (customGradle.exists()) {
+    apply from: customGradle
+}
+
+tasks.register('signJar') {
+    group 'signing'
+
+    outputs.upToDateWhen {false}
+
+    doLast {
+        def signdir  = new File("$buildDir/libs")
+        signdir.mkdirs()
+        ant.signjar(
+                destDir: "${signdir.absolutePath}",
+                jar: "${signdir.absolutePath}/*.jar",
+                alias: project.ksalias ?: System.getenv("USER_NAME"),
+                storetype: "PKCS12",
+                keystore: project.keystore ?: System.getenv("SIGN_KEYSTORE"),
+                storepass: project.storepass ?: System.getenv("SIGN_STOREPASS"),
+                verbose: true,
+                preservelastmodified: "true",
+                tsaurl: project.timestamp_url ?: System.getenv("SIGN_TIMESTAMP")
+        )
+    }
+}
+
+tasks.build.finalizedBy() {
+    signJar
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    repositories {
+        maven {
+            name "iiMavenReleases"
+            credentials {
+                username = project.iiMavenReleasesUsername ?: System.getenv("iiMavenReleasesUsername")
+                password = project.iiMavenReleasesPassword ?: System.getenv("iiMavenReleasesPassword")
+            }
+            authentication {
+                basic(BasicAuthentication)
+            }
+            url "https://maven.iiteam.net/private"
+        }
+    }
+
+    publications {
+        GASM(MavenPublication) {
+            from(components.java)
+
+            groupId group
+            artifactId "gasm"
+            version version
+
+            pom {
+                name = 'gasm'
+                description = 'Gabriel\'s Assembly.'
+            }
+        }
+    }
+}
