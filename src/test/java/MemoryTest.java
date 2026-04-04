@@ -61,4 +61,22 @@ public class MemoryTest {
             throw new RuntimeException(e);
         }
     }
+
+    @DisplayName("External Memory Collision")
+    @Test
+    void memCollisionTest() {
+        List<String> lines = TestUtil.readTestFile("mem/memcol.gasm");
+
+        try {
+            while (CPU.eip >= 0) {
+                Parser.runLine(lines.get(CPU.eip), CPU);
+            }
+
+            CPU.printRegisters();
+
+            assertEquals(10, TestUtil.getCPURegisterValue(CPU, "eax"));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

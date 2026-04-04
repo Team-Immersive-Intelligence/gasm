@@ -1,17 +1,11 @@
 package net.iiteam.gasm.instructions.memory;
 
 import net.iiteam.gasm.GasmCPU;
-import net.iiteam.gasm.exceptions.InvalidArgumentException;
-import net.iiteam.gasm.instructions.BaseInstruction;
+import net.iiteam.gasm.instructions.BaseDstInstruction;
 
-public class PopInstruction implements BaseInstruction {
+public class PopInstruction extends BaseDstInstruction {
     @Override
-    public void execute(GasmCPU cpu, String[] args) {
-        String dst = args[0].trim();
-
-        if (!GasmCPU.isValidRegister(dst))
-            throw new InvalidArgumentException("Destination has to be a register");
-
-        cpu.setRegisterValue(dst, cpu.pop());
+    protected void run(GasmCPU cpu, String[] args) {
+        setDestinationValue(cpu, cpu.pop());
     }
 }

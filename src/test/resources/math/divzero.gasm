@@ -1,0 +1,3 @@
+mov eax 10
+div eax 0
+end

@@ -1,0 +1,2 @@
+mov eax [io:0]
+end

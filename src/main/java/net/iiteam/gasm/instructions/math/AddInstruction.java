@@ -1,41 +1,35 @@
 package net.iiteam.gasm.instructions.math;
 
 import net.iiteam.gasm.GasmCPU;
-import net.iiteam.gasm.exceptions.InvalidArgumentException;
-import net.iiteam.gasm.instructions.BaseInstruction;
+import net.iiteam.gasm.instructions.BaseSrcDstInstruction;
 
-//TODO: Fixup instruction to accept external memory address
-public class AddInstruction implements BaseInstruction {
+public class AddInstruction extends BaseSrcDstInstruction {
     @Override
-    public void execute(GasmCPU cpu, String[] args) {
-        String value = args[1].trim();
-        String dst = args[0].trim();
+    protected void run(GasmCPU cpu, String[] args) {
+        int value = getSourceValue(cpu);
 
-        if (!GasmCPU.isValidRegister(dst))
-            throw new InvalidArgumentException("Destination is not a register.");
-
-        int dstValue = cpu.getRegisterValue(dst);
-
-        // If source isn't a register just get value
-        int val;
-        if (!GasmCPU.isValidRegister(value)) {
-            val = Integer.parseInt(value);
-        } else {
-            val = cpu.getRegisterValue(value);
-        }
-
-        int result = 0;
+        int result;
         try {
-            result = Math.addExact(dstValue, val);
+            if (dstAddress != -1) {
+                result = Math.addExact(cpu.ExternalMemory().getInt(dstAddress), value);
+            } else {
+                result = Math.addExact(cpu.getRegisterValue(dst), value);
+            }
         } catch (ArithmeticException e) {
             cpu.setFlag(GasmCPU.FLAGS.OVERFLOW);
+            result = 0;
         }
 
-        cpu.setRegisterValue(dst, result);
-        if (result < 0) {
-            cpu.setFlag(GasmCPU.FLAGS.SIGN);
-        } else if (result == 0) {
+        if (dstAddress != -1) {
+            cpu.ExternalMemory().putInt(dstAddress, result);
+        } else {
+            cpu.setRegisterValue(dst, result);
+        }
+
+        if (result == 0) {
             cpu.setFlag(GasmCPU.FLAGS.ZERO);
+        } else if (result < 0) {
+            cpu.setFlag(GasmCPU.FLAGS.SIGN);
         }
     }
 }

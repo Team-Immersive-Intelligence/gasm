@@ -3,19 +3,11 @@ package net.iiteam.gasm.instructions.memory;
 import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
 import net.iiteam.gasm.instructions.BaseInstruction;
+import net.iiteam.gasm.instructions.BaseSrcInstruction;
 
-public class PushInstruction implements BaseInstruction {
+public class PushInstruction extends BaseSrcInstruction {
     @Override
-    public void execute(GasmCPU cpu, String[] args) {
-        String dst = args[0].trim();
-
-        int value;
-
-        if (!GasmCPU.isValidRegister(dst))
-            value = Integer.parseInt(dst);
-        else
-            value = cpu.getRegisterValue(dst);
-
-        cpu.push(value);
+    protected void run(GasmCPU cpu, String[] args) {
+        cpu.push(getSourceValue(cpu));
     }
 }

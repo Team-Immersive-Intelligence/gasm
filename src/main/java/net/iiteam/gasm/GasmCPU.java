@@ -1,5 +1,9 @@
 package net.iiteam.gasm;
 
+import net.iiteam.gasm.api.IODevice;
+import net.iiteam.gasm.exceptions.AddressOOBException;
+import net.iiteam.gasm.exceptions.InvalidArgumentException;
+
 import java.util.*;
 
 public class GasmCPU {
@@ -33,6 +37,7 @@ public class GasmCPU {
     private HashMap<String, Integer> labels = new HashMap<>();
     private HashMap<String, Integer> functions = new HashMap<>();
     private Memory externalMemory;
+    private List<IODevice> ioDevices = new ArrayList<>();
 
     public void setRegisterValue(String register, int value) {
         registers.replace(register, value);
@@ -93,9 +98,24 @@ public class GasmCPU {
         return externalMemory;
     }
 
+    public int installIODevice(IODevice device) {
+        ioDevices.add(device);
+        return ioDevices.size()-1;
+    }
+
+    public IODevice getDevice(int address) {
+        if (address < 0 || address >= ioDevices.size()) throw new AddressOOBException("IO Device address is outside permitted range");
+        return ioDevices.get(address);
+    }
+
+    public void uninstallDevices() {
+        ioDevices.clear();
+    }
+
     public void reset() {
         clearLabels();
         clearFunctions();
+        uninstallDevices();
         flags = 0;
         eip = 0;
         for (String register : registers.keySet())

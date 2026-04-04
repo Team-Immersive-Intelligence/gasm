@@ -122,4 +122,40 @@ public class MathTest {
         assertEquals(0, CPU.getRegisterValue("eax"));
         assertTrue(CPU.hasFlag(GasmCPU.FLAGS.ZERO));
     }
+
+    @DisplayName("Division")
+    @Test
+    void divisionTest() {
+        List<String> lines = TestUtil.readTestFile("math/div.gasm");
+
+        try {
+            while (CPU.eip >= 0) {
+                Parser.runLine(lines.get(CPU.eip), CPU);
+            }
+
+            CPU.printRegisters();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        assertEquals(2, TestUtil.getCPURegisterValue(CPU, "eax"));
+    }
+
+    @DisplayName("Division by zero")
+    @Test
+    void divisionByZeroTest() {
+        List<String> lines = TestUtil.readTestFile("math/divzero.gasm");
+
+        try {
+            while (CPU.eip >= 0) {
+                Parser.runLine(lines.get(CPU.eip), CPU);
+            }
+
+            CPU.printRegisters();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        assertTrue(CPU.hasFlag(GasmCPU.FLAGS.ZERO));
+    }
 }

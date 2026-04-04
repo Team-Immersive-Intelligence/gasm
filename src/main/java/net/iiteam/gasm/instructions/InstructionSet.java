@@ -9,6 +9,7 @@ import net.iiteam.gasm.instructions.jumps.JumpNotZeroInstruction;
 import net.iiteam.gasm.instructions.jumps.JumpSignInstruction;
 import net.iiteam.gasm.instructions.jumps.JumpZeroInstruction;
 import net.iiteam.gasm.instructions.math.*;
+import net.iiteam.gasm.instructions.memory.MoveInstruction;
 import net.iiteam.gasm.instructions.memory.PopInstruction;
 import net.iiteam.gasm.instructions.memory.PushInstruction;
 
@@ -17,8 +18,8 @@ import java.util.HashMap;
 public class InstructionSet {
     private HashMap<String, BaseInstruction> instructions = new HashMap<String, BaseInstruction>(){{
         /* Arithmetic Instructions */
-        put("sub", new SubInstruction());
         put("add", new AddInstruction());
+        put("sub", new SubInstruction());
         put("cmp", new CompareInstruction());
         put("inc", new IncrementInstruction());
         put("dec", new DecrementInstruction());
@@ -26,8 +27,8 @@ public class InstructionSet {
         /* Jump Instructions */
         put("jnz", new JumpNotZeroInstruction());
         put("jz", new JumpZeroInstruction());
-        put("js", new JumpSignInstruction());
         put("jns", new JumpNotSignInstruction());
+        put("js", new JumpSignInstruction());
         /* Memory Instructions */
         put("mov", new MoveInstruction());
         put("push", new PushInstruction());

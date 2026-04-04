@@ -3,13 +3,11 @@ package net.iiteam.gasm.instructions.math;
 import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
 import net.iiteam.gasm.instructions.BaseInstruction;
+import net.iiteam.gasm.instructions.BaseSrcDstInstruction;
 
-public class CompareInstruction implements BaseInstruction {
+public class CompareInstruction extends BaseSrcDstInstruction {
     @Override
-    public void execute(GasmCPU cpu, String[] args) {
-        String value = args[1].trim();
-        String dst = args[0].trim();
-
+    protected void run(GasmCPU cpu, String[] args) {
         if (!GasmCPU.isValidRegister(dst))
             throw new InvalidArgumentException("Destination is not a register.");
 
@@ -17,10 +15,10 @@ public class CompareInstruction implements BaseInstruction {
 
         // If source isn't a register just get value
         int result;
-        if (!GasmCPU.isValidRegister(value)) {
-            result = dstValue - Integer.parseInt(value);
+        if (!GasmCPU.isValidRegister(src)) {
+            result = dstValue - Integer.parseInt(src);
         } else {
-            result = dstValue - cpu.getRegisterValue(value);
+            result = dstValue - cpu.getRegisterValue(src);
         }
 
         if (result < 0) {
