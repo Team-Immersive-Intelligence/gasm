@@ -2,13 +2,18 @@ package net.iiteam.gasm;
 
 public class Logger {
     public enum LogLevel {
-        INFO,WARNING,ERROR
+        DEBUG,INFO,WARNING,ERROR
     }
+
+    private static LogLevel MIN_LOG_LEVEL = LogLevel.INFO;
 
     private static void log(LogLevel level, String message) {
         String logLevel = "INFO";
         switch (level) {
             default:
+            case DEBUG:
+                logLevel = "DBG";
+                break;
             case INFO:
                 break;
             case WARNING:
@@ -19,9 +24,12 @@ public class Logger {
                 break;
         }
 
+        if (level.ordinal() < MIN_LOG_LEVEL.ordinal()) return;
         System.out.println("[GASM/"+logLevel+"] "+message);
     }
 
+    public static void SetLogLevel(LogLevel level) {MIN_LOG_LEVEL = level;}
+    public static void Debug(String message) {log(LogLevel.DEBUG, message);}
     public static void Info(String message) {log(LogLevel.INFO, message);}
     public static void Warn(String message) {log(LogLevel.WARNING, message);}
     public static void Error(String message) {log(LogLevel.ERROR, message);}

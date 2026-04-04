@@ -23,7 +23,7 @@ public class ParserTest {
     @Test
     void parserTestSingleLine() {
         InstructionParser parser = new InstructionParser();
-        parser.runLine("mov ebx, 1", CPU);
+        parser.runLine("mov ebx 1", CPU);
         assertEquals(1, CPU.getRegisterValue("ebx"));
     }
 }

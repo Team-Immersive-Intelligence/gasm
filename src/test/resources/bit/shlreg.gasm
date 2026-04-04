@@ -1,0 +1,4 @@
+mov eax 2
+mov ebx 5
+shl eax [ebx]
+end

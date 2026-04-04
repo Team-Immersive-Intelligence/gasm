@@ -1,0 +1,14 @@
+fn add:
+add eax ebx
+ret
+
+mov eax 0
+mov edx 0
+mov ebx 5
+loop:
+inc edx
+inc eax
+call add
+cmp edx 5
+jnz loop
+end

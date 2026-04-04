@@ -1,9 +1,10 @@
-package net.iiteam.gasm.instructions;
+package net.iiteam.gasm.instructions.math;
 
 import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
+import net.iiteam.gasm.instructions.BaseInstruction;
 
-public class SubInstruction implements BaseInstruction{
+public class DivideInstruction implements BaseInstruction {
     @Override
     public void execute(GasmCPU cpu, String[] args) {
         String value = args[1].trim();
@@ -15,13 +16,21 @@ public class SubInstruction implements BaseInstruction{
         int dstValue = cpu.getRegisterValue(dst);
 
         // If source isn't a register just get value
+        int divider;
         if (!GasmCPU.isValidRegister(value)) {
-            cpu.setRegisterValue(dst, dstValue-Integer.parseInt(value));
+            divider = Integer.parseInt(value);
         } else {
-            cpu.setRegisterValue(dst, dstValue-cpu.getRegisterValue(value));
+            divider = cpu.getRegisterValue(value);
         }
 
-        int result = cpu.getRegisterValue(dst);
+        if (divider == 0) {
+            cpu.setFlag(GasmCPU.FLAGS.ZERO);
+            return;
+        }
+
+        int result = dstValue / divider;
+
+        cpu.setRegisterValue(dst, result);
         if (result < 0) {
             cpu.setFlag(GasmCPU.FLAGS.SIGN);
         } else if (result == 0) {

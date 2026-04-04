@@ -1,0 +1,8 @@
+fn add:
+add eax ebx
+ret
+
+mov eax 5
+mov ebx eax
+call add
+end

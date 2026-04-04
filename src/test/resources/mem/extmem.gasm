@@ -1,0 +1,4 @@
+mov [0x0] 10
+mov eax 10
+add eax [0x0]
+end

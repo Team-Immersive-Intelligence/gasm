@@ -1,0 +1,7 @@
+mov ebx 5
+mov eax 0
+loop:
+add eax 2
+dec ebx
+jnz loop
+end

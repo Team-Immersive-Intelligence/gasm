@@ -1,0 +1,7 @@
+mov eax 10
+push eax
+mov eax 5
+mov ebx 10
+add ebx eax
+pop eax
+end

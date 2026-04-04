@@ -1,8 +1,6 @@
 package net.iiteam.gasm;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class GasmCPU {
     public enum FLAGS {
@@ -29,9 +27,12 @@ public class GasmCPU {
         put("edx", 0);
     }};
     // Instruction Pointer (IP)
-    private int eip = 0;
+    public int eip = 0;
+    private Stack<Integer> stack = new Stack<>();
     private int flags = 0;
-    private boolean running = false;
+    private HashMap<String, Integer> labels = new HashMap<>();
+    private HashMap<String, Integer> functions = new HashMap<>();
+    private Memory externalMemory;
 
     public void setRegisterValue(String register, int value) {
         registers.replace(register, value);
@@ -53,8 +54,71 @@ public class GasmCPU {
         flags |= flag.bit;
     }
 
+    public void addLabel(String name) {
+        labels.put(name, eip);
+    }
+
+    public int getLabel(String name) {
+        return labels.getOrDefault(name, -1);
+    }
+
+    public void clearLabels() {
+        labels.clear();
+    }
+
+    public void addFunction(String name) {
+        functions.put(name, eip);
+    }
+
+    public int getFunction(String name) {
+        return functions.getOrDefault(name, -1);
+    }
+
+    public void clearFunctions() {
+        functions.clear();
+    }
+
+    public void push(int value) {
+        Logger.Debug("Pushing "+value+" onto stack");
+        stack.push(value);
+    }
+
+    public int pop() {
+        int value = stack.pop();
+        Logger.Debug("Popping "+value+" from stack");
+        return value;
+    }
+
+    public Memory ExternalMemory() {
+        return externalMemory;
+    }
+
+    public void reset() {
+        clearLabels();
+        clearFunctions();
+        flags = 0;
+        eip = 0;
+        for (String register : registers.keySet())
+            setRegisterValue(register, 0);
+    }
+
+    public void printRegisters() {
+        Logger.Info("Registers:");
+        for (Map.Entry<String, Integer> register : registers.entrySet()) {
+            Logger.Info("Register \""+register.getKey()+"\" = "+register.getValue());
+        }
+    }
+
     public static boolean isValidRegister(String register) {
         final List<String> regs = new ArrayList<String>() {{add("eax");add("ebx");add("ecx");add("edx");}};
         return regs.contains(register);
+    }
+
+    public GasmCPU() {
+        externalMemory = new Memory(1024);
+    }
+
+    public GasmCPU(int size) {
+        externalMemory = new Memory(size);
     }
 }

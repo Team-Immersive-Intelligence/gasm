@@ -1,0 +1,3 @@
+mov eax 2
+shl eax 5
+end

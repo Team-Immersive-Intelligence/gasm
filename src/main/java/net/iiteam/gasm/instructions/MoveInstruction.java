@@ -9,14 +9,26 @@ public class MoveInstruction implements BaseInstruction{
         String src = args[1].trim();
         String dst = args[0].trim();
 
-        if (!GasmCPU.isValidRegister(dst))
-            throw new InvalidArgumentException("Destination is not a register.");
+        int dstAddress = InstructionParser.isMemoryValueAccess(dst);
+        if (!GasmCPU.isValidRegister(dst) && dstAddress == -1)
+            throw new InvalidArgumentException("Destination is not a register or memory address.");
 
-        // If source isn't a register just get value
-        if (!GasmCPU.isValidRegister(src)) {
-            cpu.setRegisterValue(dst, Integer.parseInt(src));
+        int srcAddress = InstructionParser.isMemoryValueAccess(src);
+
+        int value;
+
+        if (srcAddress != -1) {
+            value = cpu.ExternalMemory().getInt(srcAddress);
+        } else if (GasmCPU.isValidRegister(src)) {
+            value = cpu.getRegisterValue(src);
         } else {
-            cpu.setRegisterValue(dst, cpu.getRegisterValue(src));
+            value = Integer.parseInt(src);
+        }
+
+        if (dstAddress != -1) {
+            cpu.ExternalMemory().putInt(dstAddress, value);
+        } else {
+            cpu.setRegisterValue(dst, value);
         }
     }
 }
