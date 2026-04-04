@@ -10,6 +10,11 @@ repositories {
     mavenCentral()
 }
 
+java {
+    withJavadocJar()
+    withSourcesJar()
+}
+
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -34,7 +39,7 @@ tasks.register('signJar') {
         ant.signjar(
                 destDir: "${signdir.absolutePath}",
                 jar: "${signdir.absolutePath}/*.jar",
-                alias: project.ksalias ?: System.getenv("USER_NAME"),
+                alias: project.ksalias ?: System.getenv("SIGN_ALIAS"),
                 storetype: "PKCS12",
                 keystore: project.keystore ?: System.getenv("SIGN_KEYSTORE"),
                 storepass: project.storepass ?: System.getenv("SIGN_STOREPASS"),
@@ -45,7 +50,7 @@ tasks.register('signJar') {
     }
 }
 
-tasks.build.finalizedBy() {
+tasks.jar.finalizedBy() {
     signJar
 }
 
@@ -64,7 +69,7 @@ publishing {
             authentication {
                 basic(BasicAuthentication)
             }
-            url "https://maven.iiteam.net/private"
+            url "https://maven.iiteam.net/releases"
         }
     }
 
@@ -79,7 +84,25 @@ publishing {
             pom {
                 name = 'gasm'
                 description = 'Gabriel\'s Assembly.'
+                url = 'https://github.com/Team-Immersive-Intelligence/gasm'
+                developers {
+                    developer {
+                        id = 'gabriel'
+                        name = 'Gabriel'
+                        email = 'gabriel@iiteam.net'
+                    }
+                }
             }
         }
     }
+}
+
+javadoc {
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.addBooleanOption('html5', true)
+    }
+}
+
+tasks.named('publish') {
+    dependsOn('signJar')
 }
