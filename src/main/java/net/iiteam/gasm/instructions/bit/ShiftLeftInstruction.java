@@ -2,35 +2,42 @@ package net.iiteam.gasm.instructions.bit;
 
 import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
-import net.iiteam.gasm.instructions.BaseInstruction;
-import net.iiteam.gasm.instructions.InstructionParser;
-import net.iiteam.gasm.instructions.RegisterAccessMatch;
+import net.iiteam.gasm.instructions.BaseSrcDstInstruction;
+import net.iiteam.gasm.memory.Register;
 
-public class ShiftLeftInstruction implements BaseInstruction {
+/**
+ * Shift Left instruction. Performs bitwise shift left operation on dst by count.
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
+public class ShiftLeftInstruction extends BaseSrcDstInstruction {
     @Override
-    public void execute(GasmCPU cpu, String[] args) {
-        String count = args[1].trim();
-        String dst = args[0].trim();
-
+    public void run(GasmCPU cpu, String[] args) {
         if (!GasmCPU.isValidRegister(dst))
             throw new InvalidArgumentException("Destination is not a register.");
 
-        int dstValue = cpu.getRegisterValue(dst);
-        int countValue;
-
-        try {
-            RegisterAccessMatch registerAccess = InstructionParser.isRegisterValueAccess(count);
-            if (registerAccess.match) {
-                countValue = cpu.getRegisterValue(registerAccess.registry);
-            } else {
-                countValue = Integer.parseInt(count);
+        int value;
+        if (!GasmCPU.isValidRegister(src))
+        {
+            try {
+                value = Integer.parseInt(src);
+            } catch (NumberFormatException e) {
+                throw new InvalidArgumentException("Count is not a register or raw value.");
             }
+        } else {
+            Register srcReg = cpu.getRegister(src);
+            value = srcReg.getInt();
+        }
 
-            int newVal = dstValue << countValue;
-            cpu.setRegisterValue(dst, newVal);
-            if (newVal == 0) cpu.setFlag(GasmCPU.FLAGS.ZERO);
-        } catch (NumberFormatException e) {
-            throw new InvalidArgumentException("Count is not a valid integer");
+        Register dstReg = cpu.getRegister(dst);
+
+        int result = dstReg.getInt() << value;
+
+        dstReg.setInt(result);
+        if (result < 0) {
+            cpu.setFlag(GasmCPU.FLAGS.SIGN);
+        } else if (result == 0) {
+            cpu.setFlag(GasmCPU.FLAGS.ZERO);
         }
     }
 }

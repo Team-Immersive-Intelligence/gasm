@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class TestUtil {
     static int getCPURegisterValue(GasmCPU CPU, String register) {
-        return CPU.getRegisterValue(register);
+        return CPU.getRegister(register).getInt();
     }
 
     private static final ClassLoader CLASS_LOADER = Thread.currentThread().getContextClassLoader();

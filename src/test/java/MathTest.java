@@ -45,7 +45,7 @@ public class MathTest {
             throw new RuntimeException(e);
         }
 
-        assertEquals(2, CPU.getRegisterValue("eax"));
+        assertEquals(2, TestUtil.getCPURegisterValue(CPU, "eax"));
     }
 
     @DisplayName("Addition Overflow")
@@ -63,7 +63,7 @@ public class MathTest {
             throw new RuntimeException(e);
         }
 
-        assertEquals(0, CPU.getRegisterValue("eax"));
+        assertEquals(0, TestUtil.getCPURegisterValue(CPU, "eax"));
         assertTrue(CPU.hasFlag(GasmCPU.FLAGS.OVERFLOW));
     }
 
@@ -82,7 +82,7 @@ public class MathTest {
             throw new RuntimeException(e);
         }
 
-        assertEquals(1, CPU.getRegisterValue("eax"));
+        assertEquals(1, TestUtil.getCPURegisterValue(CPU, "eax"));
     }
 
     @DisplayName("Negative Substraction Test")
@@ -100,7 +100,7 @@ public class MathTest {
             throw new RuntimeException(e);
         }
 
-        assertEquals(-1, CPU.getRegisterValue("eax"));
+        assertEquals(-1, TestUtil.getCPURegisterValue(CPU, "eax"));
         assertTrue(CPU.hasFlag(GasmCPU.FLAGS.SIGN));
     }
 
@@ -119,7 +119,7 @@ public class MathTest {
             throw new RuntimeException(e);
         }
 
-        assertEquals(0, CPU.getRegisterValue("eax"));
+        assertEquals(0, TestUtil.getCPURegisterValue(CPU, "eax"));
         assertTrue(CPU.hasFlag(GasmCPU.FLAGS.ZERO));
     }
 

@@ -1,4 +1,4 @@
 mov eax 2
 mov ebx 5
-shr eax [ebx]
+shr eax ebx
 end

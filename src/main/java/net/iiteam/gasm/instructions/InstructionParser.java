@@ -7,13 +7,17 @@ import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Used for parsing GASM code. Handles instructions one line at a time.
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
 public class InstructionParser {
     private enum State {
         RUNNING, LABEL, FUNCTION
     }
 
-    private static final Pattern REGISTER_ACCESS_PATTERN = Pattern.compile("^\\[(?<register>.{3})\\]$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern MEMORY_ACCESS_PATTERN = Pattern.compile("^\\[0x(?<address>[0-9]*)\\]$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MEMORY_ACCESS_PATTERN = Pattern.compile("^\\[0x(?<address>[0-9]*):?(?<len>[0-9]*)\\]$", Pattern.CASE_INSENSITIVE);
     private static final Pattern IODEV_ACCESS_PATTERN = Pattern.compile("^\\[io:(?<address>[0-9]*)\\]$", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern LABEL_PATTERN = Pattern.compile("^(?<label>.*):$", Pattern.CASE_INSENSITIVE);
@@ -23,18 +27,13 @@ public class InstructionParser {
     private InstructionSet instructionSet = new InstructionSet();
     private State currentState = State.RUNNING;
 
-    public static RegisterAccessMatch isRegisterValueAccess(String arg) {
-        Matcher match = REGISTER_ACCESS_PATTERN.matcher(arg);
-        if (!match.matches()) return new RegisterAccessMatch("", false);
-        return new RegisterAccessMatch(match.group("register"), arg.startsWith("[") &&
-                arg.endsWith("]") &&
-                GasmCPU.isValidRegister(match.group("register")));
-    }
-
-    public static Integer isMemoryValueAccess(String arg) {
+    public static MemoryAccessMatch isMemoryValueAccess(String arg) {
         Matcher match = MEMORY_ACCESS_PATTERN.matcher(arg);
-        if (!match.matches()) return -1;
-        return Integer.parseInt(match.group("address"));
+        if (!match.matches()) return new MemoryAccessMatch(0,0,false);
+        String address = match.group("address");
+        String length = match.group("len");
+        if (address.isEmpty()) return new MemoryAccessMatch(0,0,false);
+        return new MemoryAccessMatch(Integer.parseInt(address), length.isEmpty() ? 0 : Integer.parseInt(length), true);
     }
 
     public static Integer isIODeviceAccess(String arg) {
@@ -92,6 +91,16 @@ public class InstructionParser {
             cpu.eip++;
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    public void runProgram(String[] program, GasmCPU cpu) {
+        for (int line = 0; line < program.length; line++) {
+            try {
+                runLine(program[line], cpu);
+            } catch (Exception e) {
+                throw new InvalidLineException("GASM Error on line: "+line+". "+e);
+            }
         }
     }
 }

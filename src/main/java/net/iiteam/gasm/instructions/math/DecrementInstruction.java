@@ -3,7 +3,13 @@ package net.iiteam.gasm.instructions.math;
 import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
 import net.iiteam.gasm.instructions.BaseInstruction;
+import net.iiteam.gasm.memory.Register;
 
+/**
+ * Decrement instruction. Decrement dst by one
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
 public class DecrementInstruction implements BaseInstruction {
     @Override
     public void execute(GasmCPU cpu, String[] args) {
@@ -12,9 +18,11 @@ public class DecrementInstruction implements BaseInstruction {
         if (!GasmCPU.isValidRegister(dst))
             throw new InvalidArgumentException("Destination is not a register.");
 
-        int result = cpu.getRegisterValue(dst)-1;
+        Register reg = cpu.getRegister(dst);
 
-        cpu.setRegisterValue(dst, result);
+        int result = reg.getInt()-1;
+
+        reg.setInt(result);
         if (result < 0) {
             cpu.setFlag(GasmCPU.FLAGS.SIGN);
         } else if (result == 0) {

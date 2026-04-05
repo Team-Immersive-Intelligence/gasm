@@ -1,0 +1,8 @@
+mov [io:0] 10
+mov eax 25
+mov ebx [io:0]
+add eax ebx
+mov [0x0] eax
+mov eax 50
+add eax [0x0]
+end

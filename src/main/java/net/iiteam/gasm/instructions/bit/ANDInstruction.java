@@ -2,28 +2,37 @@ package net.iiteam.gasm.instructions.bit;
 
 import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
-import net.iiteam.gasm.instructions.BaseInstruction;
+import net.iiteam.gasm.instructions.BaseSrcDstInstruction;
+import net.iiteam.gasm.memory.Register;
 
-public class ANDInstruction implements BaseInstruction {
+/**
+ * And instruction. Performs bitwise AND operation on dst using src.
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
+public class ANDInstruction extends BaseSrcDstInstruction {
     @Override
-    public void execute(GasmCPU cpu, String[] args) {
-        String value = args[1].trim();
-        String dst = args[0].trim();
-
+    public void run(GasmCPU cpu, String[] args) {
         if (!GasmCPU.isValidRegister(dst))
             throw new InvalidArgumentException("Destination is not a register.");
 
-        int dstValue = cpu.getRegisterValue(dst);
-
-        // If source isn't a register just get value
-        int result;
-        if (!GasmCPU.isValidRegister(value)) {
-            result = dstValue & Integer.parseInt(value);
+        int value;
+        if (!GasmCPU.isValidRegister(src))
+        {
+            try {
+                value = Integer.parseInt(src);
+            } catch (NumberFormatException e) {
+                throw new InvalidArgumentException("Source is not a register or raw value.");
+            }
         } else {
-            result = dstValue & cpu.getRegisterValue(value);
+            Register srcReg = cpu.getRegister(src);
+            value = srcReg.getInt();
         }
 
-        cpu.setRegisterValue(dst, result);
+        Register dstReg = cpu.getRegister(dst);
+        int result = dstReg.getInt() & value;
+
+        dstReg.setInt(result);
         if (result < 0) {
             cpu.setFlag(GasmCPU.FLAGS.SIGN);
         } else if (result == 0) {

@@ -1,5 +1,10 @@
 package net.iiteam.gasm;
 
+/**
+ * Class used for debug logging
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
 public class Logger {
     public enum LogLevel {
         DEBUG,INFO,WARNING,ERROR

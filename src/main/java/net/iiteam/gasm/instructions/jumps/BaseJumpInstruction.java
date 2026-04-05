@@ -4,6 +4,11 @@ import net.iiteam.gasm.GasmCPU;
 import net.iiteam.gasm.exceptions.InvalidArgumentException;
 import net.iiteam.gasm.instructions.BaseInstruction;
 
+/**
+ * Base jump instruction. Base for all jump instructions based on conditions.
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
 public abstract class BaseJumpInstruction implements BaseInstruction {
     abstract boolean jumpCondition(GasmCPU cpu);
 

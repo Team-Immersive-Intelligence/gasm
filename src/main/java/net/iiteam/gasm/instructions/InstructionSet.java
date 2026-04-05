@@ -15,6 +15,11 @@ import net.iiteam.gasm.instructions.memory.PushInstruction;
 
 import java.util.HashMap;
 
+/**
+ * Class containing all GASM instructions. Used for lookup
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
 public class InstructionSet {
     private HashMap<String, BaseInstruction> instructions = new HashMap<String, BaseInstruction>(){{
         /* Arithmetic Instructions */
@@ -24,6 +29,7 @@ public class InstructionSet {
         put("inc", new IncrementInstruction());
         put("dec", new DecrementInstruction());
         put("div", new DivideInstruction());
+        put("mul", new MultiplyInstruction());
         /* Jump Instructions */
         put("jnz", new JumpNotZeroInstruction());
         put("jz", new JumpZeroInstruction());

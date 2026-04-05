@@ -4,5 +4,5 @@ mov [0x0] 0
 ; put 2560 (0x00,0x00,0x0a,0x00) into mem address 1 corrupting value from address 0
 mov [0x1] 2560
 ; get value from mem address 0 which now will be 10 (0x00,0x00,0x00,0x0a)
-mov eax [0x0]
+mov eax [0x0:4]
 end

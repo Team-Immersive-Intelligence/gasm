@@ -5,35 +5,22 @@ import net.iiteam.gasm.exceptions.InvalidArgumentException;
 
 import java.nio.ByteBuffer;
 
+/**
+ * Base instruction class for instructions that take an output
+ * (for example pop which pops a value from the stack and puts it into destination)
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
+ */
 public abstract class BaseDstInstruction implements BaseInstruction {
     protected String dst;
     protected int dstAddress;
     protected int dstIO;
 
-    protected void setDestinationValue(GasmCPU cpu, int value) {
-        if (dstAddress != -1) {
-            cpu.ExternalMemory().putInt(dstAddress, value);
-        } else if (dstIO != -1) {
-            cpu.getDevice(dstIO).onDataSent(ByteBuffer.allocate(4).putInt(value).array());
-        } else {
-            cpu.setRegisterValue(dst, value);
-        }
-    }
-
-    protected int getDestinationValue(GasmCPU cpu) {
-        if (dstAddress != -1) {
-            return cpu.ExternalMemory().getInt(dstAddress);
-        } else if (dstIO != -1) {
-            return ByteBuffer.wrap(cpu.getDevice(dstIO).onDataRequested()).getInt();
-        } else {
-            return cpu.getRegisterValue(dst);
-        }
-    }
-
     @Override
     public void execute(GasmCPU cpu, String[] args) {
         dst = args[0].trim();
-        dstAddress = InstructionParser.isMemoryValueAccess(dst);
+        MemoryAccessMatch match = InstructionParser.isMemoryValueAccess(dst);
+        dstAddress = match.match ? match.address : -1;
         dstIO = InstructionParser.isIODeviceAccess(dst);
 
         if (!GasmCPU.isValidRegister(dst) && dstAddress == -1 && dstIO == -1)

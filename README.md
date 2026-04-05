@@ -27,17 +27,18 @@ GASM has following instructions:<br>
 | Instruction | Description |
 | ----------- | ----------- |
 | add <dst> <src> | Add src to dst with result being stored in dst |
-| sub <dst> <src> | Substract src from dst with result being stored in dst |
-| cmp <dst> <src> | Compare dst with src by substracting src from dst. Only flags are modified |
+| sub <dst> <src> | Subtract src from dst with result being stored in dst |
+| cmp <dst> <src> | Compare dst with src by subtracting src from dst. Only flags are modified |
 | inc <dst> | Increment dst by one |
 | dec <dst> | Decrement dst by one |
-| div <dst> <src> | Divide src by dst storing result in dst |
+| div <dst> <src> | Divide dst by src storing result in dst |
+| mul <dst> <src> | Multiply dst by src storing result in dst |
 | jz <dst> | Jump to label dst if zero flag is set |
 | jnz <dst> | Jump to label dst if zero flag is not set |
 | js <dst> | Jump to label dst if sign flag is not set |
 | jns <dst> | Jump to label dst if sign flag is not set |
 | mov <dst> <src> | Move src into dst |
-| push <src> | Push src onto stack |
+| push <src> | Push src onto top of stack |
 | pop <dst> | Pop top of stack into dst |
 | call <fn> | Call function fn |
 | ret | Return from function. Will return back to where call was called |

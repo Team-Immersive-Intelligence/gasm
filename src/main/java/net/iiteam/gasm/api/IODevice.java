@@ -2,8 +2,8 @@ package net.iiteam.gasm.api;
 
 /**
  * Interface for an I/O device.
- * @author gabriel (gabriel@iiteam.net)
- * @since 0.0.1
+ * @author Gabriel (gabriel@iiteam.net)
+ * @since 1.0.0
  */
 public interface IODevice {
     /**
