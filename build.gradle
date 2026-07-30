@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+group = 'net.iiteam'
+version = '2.0.0'
+
+base {
+    archivesName = project.archives_name
+}
+
+sourceSets {
+    main
+    test
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption(
+            "tag",
+            "experimental:a:This method/class is experimental and may be unstable and/or removed in future updates"
+    )
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+configurations {
+    runtimeOnlyNonPublishable {
+        description = 'Runtime-only dependencies used in development but not published.'
+        canBeConsumed = false
+        canBeResolved = false
+    }
+    devOnlyNonPublishable {
+        description = 'Development dependencies that should not be published.'
+        canBeConsumed = false
+        canBeResolved = false
+    }
+    compileOnly.extendsFrom(devOnlyNonPublishable)
+    runtimeOnlyNonPublishable.extendsFrom(devOnlyNonPublishable)
+    runtimeClasspath.extendsFrom(runtimeOnlyNonPublishable)
+    testRuntimeClasspath.extendsFrom(runtimeOnlyNonPublishable)
+}
+
+def customGradle = rootProject.file('custom.gradle')
+if (customGradle.exists())
+    apply from: customGradle
+
+apply from: rootProject.file('gradle/scripts/publishing.gradle')
+apply from: rootProject.file('gradle/scripts/signing.gradle')
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}

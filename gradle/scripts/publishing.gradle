@@ -1,0 +1,53 @@
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_name
+            from components.java
+
+            pom {
+                name = 'gasm'
+                description = 'Gabriel\'s Assembly (GASM) library'
+                url = 'https://github.com/Team-Immersive-Intelligence/gasm'
+                licenses {
+                    license {
+                        name = 'Team Immersive Intelligence License'
+                        url = 'https://github.com/Team-Immersive-Intelligence/ImmersiveIntelligence/blob/dev/main/license.md'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'gabriel'
+                        name = 'Gabriel'
+                        email = 'gabriel@iiteam.net'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:git://github.com/Team-Immersive-Intelligence/gasm.git'
+                    developerConnection = 'scm:git:ssh://github.com/Team-Immersive-Intelligence/gasm.git'
+                    url = 'https://github.com/Team-Immersive-Intelligence/gasm'
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            // change to point to your repo, e.g. http://my.org/repo
+            url = layout.buildDirectory.dir('repo')
+        }
+
+        /*
+        maven {
+            name "TeamII_Maven"
+            url "https://maven.iiteam.net/${project.ii_maven_channel}"
+            credentials {
+                username = project.ii_maven_username
+                password = project.ii_maven_password
+            }
+            authentication {
+                basic(BasicAuthentication)
+            }
+        }
+         */
+    }
+}

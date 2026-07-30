@@ -1,0 +1,31 @@
+def signJar = { File jarFile ->
+    if (!jarFile.exists())
+        throw new GradleException("Cannot sign missing jar: ${jarFile}")
+
+    def args = [
+            jar: jarFile.absolutePath,
+            alias: project.signing_alias,
+            storetype: project.signing_storetype,
+            keystore: project.signing_keystore,
+            storepass: project.signing_storepass,
+            tsaurl: project.signing_timestamp_url,
+            verbose: true,
+            preservelastmodified: true
+    ]
+
+    logger.lifecycle('Signing {}', jarFile.name)
+    ant.signjar(args)
+}
+
+tasks.register('signJar') {
+    group = 'signing'
+    description = 'Signs the jar.'
+    dependsOn tasks.named('jar')
+    doLast {
+        signJar(tasks.named('jar', org.gradle.jvm.tasks.Jar).get().archiveFile.get().asFile)
+    }
+}
+
+tasks.named('build').configure {
+    finalizedBy tasks.named('signJar')
+}
