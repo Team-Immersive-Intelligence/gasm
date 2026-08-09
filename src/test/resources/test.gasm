@@ -1,0 +1,28 @@
+.org $8000
+reset:
+lda #$ff
+sta $6000
+lda #$42
+jsr jsr_test
+sta $6002
+
+loop:
+jmp loop
+
+jsr_test:
+pha
+lda #$aa
+sta $5000
+pla
+rts
+
+irq_handler:
+lda #$aa
+sta $6000
+rti
+
+.org $fffc
+.word reset
+
+.org $fffe
+.word irq_handler
